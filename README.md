@@ -1,0 +1,114 @@
+# Badalog
+
+React Native Community CLI로 구성한 바다로그 앱입니다. iOS와 Android 네이티브 프로젝트를 직접 관리합니다.
+
+## 기본 구성
+
+- React Native 0.88.1 / React 19.3.0 / TypeScript
+- npm 및 `package-lock.json`으로 의존성 관리
+- Hermes / New Architecture (공식 템플릿 기본값)
+- Safe Area와 시스템 다크 모드를 지원하는 시작 화면
+- ESLint / Prettier / Jest
+
+## 개발 환경
+
+- Node.js: `.nvmrc` 기준 22.17.0. 지원 범위는 `package.json`의 `engines` 참고
+- iOS: macOS, Xcode 16.1 이상 및 iOS Simulator, iOS 15.1 이상, Ruby, Bundler
+- Android: JDK 17, Android Studio, Android SDK 및 에뮬레이터
+- Watchman 권장: `brew install watchman`
+
+Android Studio의 SDK Manager에서 다음 템플릿 요구사항을 설치합니다.
+
+- Android SDK Platform 37 (`compileSdkVersion`)
+- Android SDK Build-Tools 37.0.0
+- NDK 27.1.12297006
+- Android SDK Command-line Tools / Platform-Tools / Emulator
+
+앱의 Android 최소 SDK는 24, 대상 SDK는 36입니다. 설정의 기준은 `android/build.gradle`입니다.
+
+macOS의 Android 환경 변수 예시입니다. JDK 설치 위치에 맞게 설정합니다.
+
+```sh
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export ANDROID_HOME=$HOME/Library/Android/sdk
+export PATH=$JAVA_HOME/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH
+```
+
+## 설치와 실행
+
+```sh
+# nvm을 사용하는 경우
+nvm install
+nvm use
+
+npm ci
+
+# iOS 의존성 설치 (최초 실행 / 네이티브 의존성 변경 시)
+bundle install
+npm run pods
+
+# 첫 번째 터미널: Metro
+npm start
+```
+
+두 번째 터미널에서 실행할 플랫폼을 선택합니다.
+
+```sh
+npm run ios
+# 또는 실행 중인 에뮬레이터 / 연결한 기기에서
+npm run android
+```
+
+iOS를 Xcode에서 열 때는 Pods 설치 후 생성되는 `ios/Badalog.xcworkspace`를 사용합니다. 실제 기기 실행에는 Xcode의 Signing & Capabilities에서 개발 팀 설정이 필요합니다.
+
+## 명령어
+
+| 명령어                 | 설명                            |
+| ---------------------- | ------------------------------- |
+| `npm start`            | Metro 개발 서버                 |
+| `npm run ios`          | iOS 빌드 및 실행                |
+| `npm run android`      | Android 빌드 및 실행            |
+| `npm run pods`         | Bundler로 iOS Pods 설치         |
+| `npm run typecheck`    | TypeScript 타입 검사            |
+| `npm run lint`         | ESLint 검사                     |
+| `npm run format`       | Prettier 포맷 적용              |
+| `npm run format:check` | 포맷 검사                       |
+| `npm test`             | Jest 테스트                     |
+| `npm run check`        | 타입·린트·포맷·테스트 전체 검사 |
+| `npm run doctor`       | 로컬 네이티브 개발 환경 진단    |
+
+## 폴더 구조
+
+```text
+src/
+  App.tsx                # 공통 Provider 및 앱 진입점
+  screens/
+    HomeScreen.tsx       # 시작 화면
+__tests__/               # 앱 테스트
+android/                 # Android 네이티브 프로젝트
+ios/                     # iOS 네이티브 프로젝트
+index.js                 # 네이티브 앱 등록
+```
+
+`app.json`의 등록 이름과 iOS/Android의 모듈 이름은 `Badalog`로 맞춰져 있습니다. Android의 applicationId와 iOS의 Bundle Identifier는 `com.badalog`입니다. 배포 전 소유한 고유 식별자로 변경하세요. `android/app/debug.keystore`는 개발 빌드 전용이며, 릴리스 서명은 별도로 설정해야 합니다.
+
+화면은 `src/screens`에 추가하고 공통 UI, API, 상태 관리 코드는 실제 기능이 생길 때 확장합니다.
+
+## 작업과 PR
+
+에이전트의 작업 규칙과 검증 기준은 [AGENTS.md](AGENTS.md)에 정리합니다.
+
+1. 기능이나 버그 단위로 작업 브랜치를 만듭니다. Codex 작업 브랜치는 `codex/작업명` 형식을 사용합니다.
+2. 작업 목표와 완료 기준을 정한 뒤 구현합니다.
+3. `npm run check`를 실행합니다. 화면 동작과 관련 플랫폼의 네이티브 빌드는 변경에 맞게 별도로 확인합니다.
+4. [PR 템플릿](.github/pull_request_template.md)에 목적, 변경 사항, 결정 이유와 검증 결과를 기록합니다.
+5. 변경 내용과 자동 검사 결과를 검토한 뒤 `main`에 병합하고 작업 브랜치를 정리합니다.
+
+[Checks 워크플로](.github/workflows/check.yml)는 `main` 대상 PR과 `main` 푸시에서 `.nvmrc`의 Node 버전으로 `npm ci`와 `npm run check`를 실행합니다. GitHub Actions에서 수동 실행도 가능합니다. 이 워크플로의 검사 범위는 JavaScript/TypeScript이며, iOS·Android 네이티브 빌드는 포함하지 않습니다.
+
+병합 시 자동 검사 통과를 필수로 요구하려면 GitHub 저장소의 브랜치 보호 또는 Ruleset에서 `Quality checks`를 필수 상태 검사로 지정합니다.
+
+## 참고
+
+- [React Native CLI 공식 시작 가이드](https://reactnative.dev/docs/getting-started-without-a-framework)
+- [네이티브 개발 환경 설정](https://reactnative.dev/docs/set-up-your-environment)
