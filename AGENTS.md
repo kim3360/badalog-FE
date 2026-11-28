@@ -2,11 +2,17 @@
 
 ## 프로젝트 지도
 
-- React Native Community CLI 기반 iOS·Android 앱이다.
-- 실행 환경, 설치 방법, 폴더 구조와 명령어는 [README.md](README.md)를 기준으로 한다.
-- 앱 진입점과 공통 Provider는 `src/App.tsx`, 화면은 `src/screens/`, 테스트는 `__tests__/`에 있다.
-- 네이티브 프로젝트는 `ios/`, `android/`에 있다. 생성된 Pods, 빌드 결과물, `node_modules/`, `vendor/`는 직접 수정하지 않는다.
-- PR 작성 시 [.github/pull_request_template.md](.github/pull_request_template.md)를 따른다.
+- [README.md](README.md): React Native CLI 앱의 설치·실행·검사 명령어.
+- [ARCHITECTURE.md](ARCHITECTURE.md): 폴더별 책임, 파일 배치와 의존성 규칙. 소스 구조를 바꾸기 전에 읽는다.
+- [docs/harness.md](docs/harness.md): Codex 설정, 스킬 호출, 훅 활성화와 작업 흐름.
+- [.github/pull_request_template.md](.github/pull_request_template.md): PR 목적·결정 이유·검증 결과 기록.
+
+## 작업에 맞는 절차
+
+- 화면 구현·수정: [badalog-screen](.agents/skills/badalog-screen/SKILL.md).
+- 요청받은 코드 리뷰: [badalog-review](.agents/skills/badalog-review/SKILL.md).
+- 단순 설명이나 문서 수정에는 관련 없는 스킬까지 읽을 필요가 없다.
+- 사용자가 서브에이전트 리뷰를 요청하면 `badalog_reviewer`를 사용할 수 있다. 작은 작업은 현재 에이전트에서 수행한다.
 
 ## 작업 원칙
 
@@ -14,6 +20,7 @@
 - 요청의 목표와 완료 기준을 확인하고, 불명확한 부분은 기존 구현을 살펴본 뒤 필요한 사항만 질문한다.
 - 요청한 범위에 맞게 수정하고 기존 패턴을 따른다. 공통화와 새 의존성은 실제 필요가 있을 때 도입하며 이유를 설명한다.
 - 패키지 매니저는 npm, Node 버전은 `.nvmrc`를 사용한다. 의존성 변경 시 `package-lock.json`도 함께 갱신한다.
+- 생성된 Pods, 빌드 결과물, `node_modules/`, `vendor/`는 직접 수정하지 않는다.
 - 기능에 필요한 타입과 동작 검증을 추가한다. 버그 수정 시 같은 오류를 다시 잡을 수 있는 테스트를 우선한다.
 - 화면에서는 Safe Area, 시스템 다크 모드, 접근성을 고려한다.
 - 반복되는 오류나 중요한 설계 결정은 관련 문서 또는 자동 검사에 반영한다. 문서는 현재 코드와 함께 갱신한다.
@@ -22,7 +29,7 @@
 ## 검증과 완료 보고
 
 - 의존성 설치는 `npm ci`, 공통 검사는 `npm run check`를 사용한다.
-- `npm run check`는 타입·린트·포맷·Jest 검사다. 네이티브 빌드와 실제 화면 동작은 별도로 확인한다.
+- `npm run check`는 타입·린트(의존성 경계 포함)·포맷·Jest 검사다. 네이티브 빌드와 실제 화면 동작은 별도로 확인한다.
 - 화면 변경은 가능한 플랫폼에서 직접 실행해 확인한다. 네이티브 코드·설정·의존성 변경 시 관련 플랫폼 빌드도 확인한다.
 - 검사를 통과시키기 위해 검사 설정을 약화하거나 실패하는 테스트를 임의로 제거하지 않는다.
 - 완료 시 변경 내용과 이유, 실행한 검사와 결과, 확인하지 못한 부분과 그 이유를 기록한다. 실행하지 않은 검사는 통과했다고 보고하지 않는다.

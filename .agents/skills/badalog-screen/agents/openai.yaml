@@ -1,0 +1,4 @@
+# prettier-ignore
+interface:
+  display_name: "바다로그 화면 작업"
+  short_description: "바다로그 React Native 화면을 구현하고 실제 동작을 확인합니다"

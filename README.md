@@ -96,7 +96,7 @@ index.js                 # 네이티브 앱 등록
 
 ## 작업과 PR
 
-에이전트의 작업 규칙과 검증 기준은 [AGENTS.md](AGENTS.md)에 정리합니다.
+에이전트의 작업 규칙과 검증 기준은 [AGENTS.md](AGENTS.md), 폴더 배치와 의존성 경계는 [ARCHITECTURE.md](ARCHITECTURE.md)에 정리합니다.
 
 1. 기능이나 버그 단위로 작업 브랜치를 만듭니다. Codex 작업 브랜치는 `codex/작업명` 형식을 사용합니다.
 2. 작업 목표와 완료 기준을 정한 뒤 구현합니다.
@@ -107,6 +107,17 @@ index.js                 # 네이티브 앱 등록
 [Checks 워크플로](.github/workflows/check.yml)는 `main` 대상 PR과 `main` 푸시에서 `.nvmrc`의 Node 버전으로 `npm ci`와 `npm run check`를 실행합니다. GitHub Actions에서 수동 실행도 가능합니다. 이 워크플로의 검사 범위는 JavaScript/TypeScript이며, iOS·Android 네이티브 빌드는 포함하지 않습니다.
 
 병합 시 자동 검사 통과를 필수로 요구하려면 GitHub 저장소의 브랜치 보호 또는 Ruleset에서 `Quality checks`를 필수 상태 검사로 지정합니다.
+
+## Codex 하네스
+
+레포 전용 화면 작업·리뷰 스킬, 커스텀 리뷰 에이전트, 종료 전 검사 훅을 구성했습니다. 호출 예시와 훅 검토·신뢰 절차는 [하네스 사용법](docs/harness.md)을 참고하세요.
+
+```text
+$badalog-screen 기록 목록 화면을 구현하고 검증해줘.
+$badalog-review 현재 미커밋 변경을 검토해줘.
+```
+
+폴더 간 의존성 경계는 `npm run lint`와 `npm run check`에서 검사합니다. 스킬은 `.agents/skills/`, 프로젝트 설정과 훅은 `.codex/`에서 관리합니다.
 
 ## 참고
 

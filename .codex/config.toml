@@ -1,0 +1,4 @@
+# 계정, 모델, 추론 강도와 실행 권한은 현재 세션의 설정을 따른다.
+# 프로젝트 설정과 훅은 신뢰한 프로젝트에서 로드된다.
+[agents]
+max_concurrent_threads_per_session = 2
