@@ -9,10 +9,10 @@ src/
   App.tsx                 # 공통 Provider와 시작 화면 → 로그인 흐름
   screens/
     HomeScreen.tsx        # 현재 시작 화면의 레이아웃과 스타일
-    LoginScreen.tsx       # 낚시 앱 소개, 이메일 로그인과 키보드·오류 표시
+    LoginScreen.tsx       # 낚시 앱 소개, 소셜 로그인 버튼과 준비 중 안내
   hooks/
     useSplashMotion.ts    # 시작 화면 모션과 접근성 설정 처리
-    useLoginForm.ts       # 로그인 입력 상태와 필드 검증
+  assets/login/           # Google·Apple 로그인 아이콘
 __tests__/                # 앱 동작 및 개발 규칙 회귀 테스트
 ios/                      # iOS 네이티브 프로젝트
 android/                  # Android 네이티브 프로젝트
@@ -56,7 +56,7 @@ docs/                     # 사용법과 유지할 개발 지식
 - 네이티브 설정은 `ios/`, `android/`에서 관리한다. 네이티브 의존성 변경 시 필요한 Pods·잠금 파일을 갱신하고 관련 플랫폼 빌드를 확인한다.
 - 생성 파일과 기기별 경로, 릴리스 서명 정보는 소스에 섞지 않는다.
 
-시작 화면은 2.2초 후 로그인 화면으로 전환한다. 로그인은 이메일·비밀번호 입력과 검증을 제공하는 미리보기다. 인증 서버, 계정 생성, 토큰 저장은 아직 연결하지 않았으며 유효한 입력에도 로그인 성공으로 처리하지 않는다.
+시작 화면은 2.2초 후 로그인 화면으로 전환한다. 로그인은 카카오·Google·Apple 버튼만 제공하는 미리보기다. 각 버튼은 해당 서비스의 준비 중 안내를 표시한다. 소셜 인증, 계정 생성, 토큰 저장은 아직 연결하지 않았다. Google 아이콘은 Google Identity의 공개 자산(`https://developers.google.com/static/identity/images/g-logo.png`), Apple 아이콘은 macOS `apple.logo` 심벌을 PNG로 번들한 자산이다.
 
 ## 구조를 바꾸는 작업
 

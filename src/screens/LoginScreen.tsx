@@ -1,22 +1,15 @@
-import { forwardRef, useRef, useState } from 'react';
-import type { ComponentRef, ReactNode } from 'react';
 import {
   Alert,
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   useColorScheme,
   useWindowDimensions,
   View,
 } from 'react-native';
-import type { TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLoginForm } from '../hooks/useLoginForm';
 
 const palettes = {
   dark: {
@@ -25,12 +18,9 @@ const palettes = {
     title: '#F0F6F3',
     text: '#A8BEC0',
     muted: '#90A9AD',
-    placeholder: '#8CA5AA',
     accent: '#93DDCF',
     border: '#284653',
-    button: '#93DDCF',
-    buttonText: '#0B303B',
-    error: '#FFADA7',
+    buttonBorder: '#698288',
     decoration: 'rgba(147, 221, 207, 0.07)',
   },
   light: {
@@ -39,139 +29,58 @@ const palettes = {
     title: '#163D48',
     text: '#55757E',
     muted: '#64838C',
-    placeholder: '#708992',
     accent: '#237C80',
     border: '#CCDDE0',
-    button: '#237C80',
-    buttonText: '#FFFFFF',
-    error: '#B33235',
+    buttonBorder: '#8EA7AD',
     decoration: 'rgba(70, 140, 144, 0.08)',
   },
 };
 
-type Palette = (typeof palettes)['dark'];
-type FieldProps = TextInputProps & {
-  label: string;
-  error?: string;
-  palette: Palette;
-  trailing?: ReactNode;
-  kind: 'email' | 'password';
-};
+const providers = [
+  { id: 'kakao', name: '카카오' },
+  { id: 'google', name: 'Google' },
+  { id: 'apple', name: 'Apple' },
+] as const;
 
-const LoginField = forwardRef<ComponentRef<typeof TextInput>, FieldProps>(
-  function Field(
-    { label, error, palette, trailing, kind, onBlur, onFocus, ...inputProps },
-    ref,
-  ) {
-    const [focused, setFocused] = useState(false);
+type Provider = (typeof providers)[number]['id'];
 
-    return (
-      <View style={styles.field}>
-        <Text style={[styles.label, { color: palette.title }]}>{label}</Text>
-        <View
-          style={[
-            styles.inputContainer,
-            {
-              backgroundColor: palette.surface,
-              borderColor: error
-                ? palette.error
-                : focused
-                ? palette.accent
-                : palette.border,
-            },
-          ]}
-        >
-          <View
-            accessible={false}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={styles.fieldIcon}
-          >
-            {kind === 'email' ? (
-              <Text
-                allowFontScaling={false}
-                style={[styles.atSymbol, { color: palette.muted }]}
-              >
-                @
-              </Text>
-            ) : (
-              <View style={styles.lock}>
-                <View
-                  style={[styles.lockArch, { borderColor: palette.muted }]}
-                />
-                <View
-                  style={[
-                    styles.lockBody,
-                    {
-                      borderColor: palette.muted,
-                      backgroundColor: palette.surface,
-                    },
-                  ]}
-                />
-              </View>
-            )}
-          </View>
-          <TextInput
-            {...inputProps}
-            ref={ref}
-            accessibilityLabel={label}
-            accessibilityHint={error}
-            autoCapitalize="none"
-            autoCorrect={false}
-            placeholderTextColor={palette.placeholder}
-            selectionColor={palette.accent}
-            style={[styles.input, { color: palette.title }]}
-            onFocus={event => {
-              setFocused(true);
-              onFocus?.(event);
-            }}
-            onBlur={event => {
-              setFocused(false);
-              onBlur?.(event);
-            }}
-          />
-          {trailing}
+function ProviderIcon({
+  provider,
+  color,
+}: {
+  provider: Provider;
+  color: string;
+}) {
+  return (
+    <View
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={styles.providerIcon}
+    >
+      {provider === 'kakao' ? (
+        <View style={styles.kakaoBubble}>
+          <View style={styles.kakaoTail} />
         </View>
-        {error ? (
-          <Text
-            accessibilityRole="alert"
-            accessibilityLiveRegion="polite"
-            style={[styles.error, { color: palette.error }]}
-          >
-            {error}
-          </Text>
-        ) : null}
-      </View>
-    );
-  },
-);
+      ) : provider === 'google' ? (
+        <Image
+          source={require('../assets/login/google.png')}
+          style={styles.brandIcon}
+        />
+      ) : (
+        <Image
+          source={require('../assets/login/apple.png')}
+          style={[styles.brandIcon, { tintColor: color }]}
+        />
+      )}
+    </View>
+  );
+}
 
 function LoginScreen() {
   const palette = palettes[useColorScheme() === 'dark' ? 'dark' : 'light'];
   const { fontScale } = useWindowDimensions();
   const compactIntro = fontScale >= 1.6;
-  const form = useLoginForm();
-  const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const [passwordVisible, setPasswordVisible] = useState(false);
-
-  const submit = () => {
-    const result = form.validate();
-
-    if (!result.credentials) {
-      const input =
-        result.firstInvalidField === 'email' ? emailRef : passwordRef;
-      input.current?.focus();
-      return;
-    }
-
-    Keyboard.dismiss();
-    Alert.alert(
-      '로그인 서비스 준비 중',
-      '현재는 화면 미리보기 단계예요. 입력한 정보는 전송하거나 저장하지 않아요.',
-    );
-  };
-
   return (
     <View style={[styles.container, { backgroundColor: palette.background }]}>
       <View
@@ -191,191 +100,130 @@ function LoginScreen() {
         />
       </View>
       <SafeAreaView style={styles.safeArea}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.keyboardView}
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
         >
-          <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-            showsVerticalScrollIndicator={false}
-            automaticallyAdjustKeyboardInsets={false}
-          >
-            <View style={styles.topSpace} />
-            <View style={styles.intro}>
+          <View style={styles.topSpace} />
+          <View style={styles.intro}>
+            <View
+              accessible={false}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={[styles.emblem, compactIntro && styles.hiddenDecoration]}
+            >
               <View
-                accessible={false}
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-                style={[styles.emblem, compactIntro && styles.hiddenDecoration]}
-              >
+                style={[
+                  styles.emblemRing,
+                  {
+                    borderColor: palette.border,
+                    backgroundColor: palette.surface,
+                  },
+                ]}
+              />
+              <View
+                style={[styles.fishTail, { borderLeftColor: palette.accent }]}
+              />
+              <View
+                style={[styles.fishFin, { borderBottomColor: palette.accent }]}
+              />
+              <View
+                style={[styles.fishBody, { backgroundColor: palette.accent }]}
+              />
+              <View
+                style={[styles.fishEye, { backgroundColor: palette.surface }]}
+              />
+              <View style={[styles.bubble, { borderColor: palette.accent }]} />
+              <View
+                style={[
+                  styles.bubble,
+                  styles.smallBubble,
+                  { borderColor: palette.accent },
+                ]}
+              />
+            </View>
+            <Text
+              accessibilityRole="header"
+              maxFontSizeMultiplier={1.5}
+              style={[styles.title, { color: palette.title }]}
+            >
+              바다로그
+            </Text>
+            <Text style={[styles.subtitle, { color: palette.text }]}>
+              잡은 물고기를 알아가고,{`\n`}오늘의 조과를 함께 나눠요.
+            </Text>
+            <View
+              style={[styles.features, compactIntro && styles.hiddenDecoration]}
+            >
+              {['AI 물고기 가이드', '낚시 조과 피드'].map(feature => (
                 <View
+                  key={feature}
                   style={[
-                    styles.emblemRing,
+                    styles.feature,
                     {
                       borderColor: palette.border,
                       backgroundColor: palette.surface,
                     },
                   ]}
-                />
-                <View
-                  style={[styles.fishTail, { borderLeftColor: palette.accent }]}
-                />
-                <View
-                  style={[
-                    styles.fishFin,
-                    { borderBottomColor: palette.accent },
-                  ]}
-                />
-                <View
-                  style={[styles.fishBody, { backgroundColor: palette.accent }]}
-                />
-                <View
-                  style={[styles.fishEye, { backgroundColor: palette.surface }]}
-                />
-                <View
-                  style={[styles.bubble, { borderColor: palette.accent }]}
-                />
-                <View
-                  style={[
-                    styles.bubble,
-                    styles.smallBubble,
-                    { borderColor: palette.accent },
-                  ]}
-                />
-              </View>
-              <Text
-                accessibilityRole="header"
-                maxFontSizeMultiplier={1.5}
-                style={[styles.title, { color: palette.title }]}
-              >
-                바다로그
-              </Text>
-              <Text style={[styles.subtitle, { color: palette.text }]}>
-                잡은 물고기를 알아가고,{`\n`}오늘의 조과를 함께 나눠요.
-              </Text>
-              <View
-                style={[
-                  styles.features,
-                  compactIntro && styles.hiddenDecoration,
-                ]}
-              >
-                {['AI 물고기 가이드', '낚시 조과 피드'].map(feature => (
+                >
                   <View
-                    key={feature}
                     style={[
-                      styles.feature,
-                      {
-                        borderColor: palette.border,
-                        backgroundColor: palette.surface,
-                      },
+                      styles.featureDot,
+                      { backgroundColor: palette.accent },
                     ]}
-                  >
-                    <View
-                      style={[
-                        styles.featureDot,
-                        { backgroundColor: palette.accent },
-                      ]}
-                    />
-                    <Text style={[styles.featureText, { color: palette.text }]}>
-                      {feature}
-                    </Text>
-                  </View>
-                ))}
-              </View>
+                  />
+                  <Text style={[styles.featureText, { color: palette.text }]}>
+                    {feature}
+                  </Text>
+                </View>
+              ))}
             </View>
-            <View style={styles.middleSpace} />
-            <View style={styles.form}>
-              <Text style={[styles.formHeading, { color: palette.text }]}>
-                이메일로 로그인
-              </Text>
-              <LoginField
-                ref={emailRef}
-                label="이메일"
-                kind="email"
-                palette={palette}
-                value={form.email}
-                error={form.errors.email}
-                onChangeText={form.changeEmail}
-                onBlur={form.blurEmail}
-                keyboardType="email-address"
-                autoComplete="email"
-                placeholder="이메일 주소를 입력해 주세요"
-                returnKeyType="next"
-                submitBehavior="submit"
-                onSubmitEditing={() => passwordRef.current?.focus()}
-              />
-              <LoginField
-                ref={passwordRef}
-                label="비밀번호"
-                kind="password"
-                palette={palette}
-                value={form.password}
-                error={form.errors.password}
-                onChangeText={form.changePassword}
-                onBlur={form.blurPassword}
-                autoComplete="current-password"
-                placeholder="비밀번호를 입력해 주세요"
-                secureTextEntry={!passwordVisible}
-                returnKeyType="done"
-                onSubmitEditing={submit}
-                trailing={
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      passwordVisible ? '비밀번호 숨기기' : '비밀번호 표시'
-                    }
-                    onPress={() => setPasswordVisible(current => !current)}
-                    hitSlop={4}
-                    style={styles.visibilityButton}
-                  >
-                    <Text
-                      style={[styles.visibilityText, { color: palette.text }]}
-                    >
-                      {passwordVisible ? '숨김' : '보기'}
-                    </Text>
-                  </Pressable>
-                }
-              />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="로그인"
-                onPress={submit}
-                style={({ pressed }) => [
-                  styles.loginButton,
-                  { backgroundColor: palette.button },
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.loginButtonText,
-                    { color: palette.buttonText },
+          </View>
+          <View style={styles.middleSpace} />
+          <View style={styles.actions}>
+            {providers.map(provider => {
+              const isApple = provider.id === 'apple';
+              const textColor = isApple ? palette.title : '#191919';
+
+              return (
+                <Pressable
+                  key={provider.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${provider.name}로 시작하기`}
+                  accessibilityHint="로그인 서비스의 준비 상태를 확인합니다"
+                  onPress={() =>
+                    Alert.alert(
+                      `${provider.name} 로그인 준비 중`,
+                      '아직 소셜 로그인 서비스가 연결되지 않았어요. 계정 정보는 요청하거나 저장하지 않아요.',
+                    )
+                  }
+                  style={({ pressed }) => [
+                    styles.socialButton,
+                    provider.id === 'kakao'
+                      ? styles.kakaoButton
+                      : provider.id === 'google'
+                      ? styles.googleButton
+                      : { borderColor: palette.buttonBorder, borderWidth: 1 },
+                    pressed && styles.pressed,
                   ]}
                 >
-                  바다로그 로그인
-                </Text>
-                <Text
-                  accessible={false}
-                  allowFontScaling={false}
-                  importantForAccessibility="no"
-                  style={[styles.arrow, { color: palette.buttonText }]}
-                >
-                  →
-                </Text>
-              </Pressable>
-              <Text style={[styles.serviceNote, { color: palette.muted }]}>
-                로그인 서비스는 준비 중이에요.
-              </Text>
-            </View>
-            <View style={styles.footer}>
-              <Text style={[styles.footerText, { color: palette.muted }]}>
-                바다를 아끼는 낚시의 시작
-              </Text>
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
+                  <ProviderIcon provider={provider.id} color={textColor} />
+                  <Text style={[styles.buttonText, { color: textColor }]}>
+                    {provider.name}로 시작하기
+                  </Text>
+                </Pressable>
+              );
+            })}
+            <Text style={[styles.serviceNote, { color: palette.muted }]}>
+              소셜 로그인은 준비 중이에요.
+            </Text>
+          </View>
+          <View style={styles.footer}>
+            <Text style={[styles.footerText, { color: palette.muted }]}>
+              바다를 아끼는 낚시의 시작
+            </Text>
+          </View>
+        </ScrollView>
       </SafeAreaView>
     </View>
   );
@@ -384,7 +232,6 @@ function LoginScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, overflow: 'hidden' },
   safeArea: { flex: 1 },
-  keyboardView: { flex: 1 },
   scrollContent: {
     flexGrow: 1,
     alignItems: 'center',
@@ -512,84 +359,55 @@ const styles = StyleSheet.create({
   },
   featureDot: { width: 4, height: 4, borderRadius: 2 },
   featureText: { fontSize: 11, lineHeight: 16 },
-  form: { width: '100%', maxWidth: 420 },
-  formHeading: {
-    fontSize: 12,
-    fontWeight: '500',
-    lineHeight: 18,
-    textAlign: 'center',
-    marginBottom: 20,
-  },
-  field: { marginBottom: 16 },
-  label: { fontSize: 12, fontWeight: '500', marginBottom: 8 },
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
+  actions: { width: '100%', maxWidth: 420, gap: 12 },
+  socialButton: {
+    minHeight: 60,
     borderRadius: 12,
-    minHeight: 54,
-  },
-  fieldIcon: { width: 44, alignItems: 'center', justifyContent: 'center' },
-  atSymbol: { fontSize: 19, fontWeight: '400' },
-  lock: { width: 15, height: 19 },
-  lockArch: {
-    width: 9,
-    height: 10,
-    borderWidth: 1.5,
-    borderRadius: 5,
-    alignSelf: 'center',
-  },
-  lockBody: {
-    position: 'absolute',
-    top: 7,
-    width: 15,
-    height: 12,
-    borderWidth: 1.5,
-    borderRadius: 3,
-  },
-  input: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: 14,
-    paddingVertical: 16,
-    paddingLeft: 0,
-    paddingRight: 14,
-  },
-  visibilityButton: {
-    minWidth: 48,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-    marginRight: 4,
-  },
-  visibilityText: { fontSize: 11, fontWeight: '500' },
-  error: { fontSize: 12, lineHeight: 18, marginTop: 8 },
-  loginButton: {
-    minHeight: 58,
-    borderRadius: 12,
-    marginTop: 4,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 12,
     paddingHorizontal: 20,
     paddingVertical: 16,
-    gap: 12,
   },
-  pressed: { opacity: 0.8 },
-  loginButtonText: {
-    fontSize: 15,
+  kakaoButton: { backgroundColor: '#FEE500' },
+  googleButton: { backgroundColor: '#FFFFFF' },
+  buttonText: {
+    fontSize: 16,
     lineHeight: 24,
-    fontWeight: '700',
+    fontWeight: '500',
     flexShrink: 1,
     textAlign: 'center',
   },
-  arrow: { fontSize: 20 },
+  pressed: { opacity: 0.75 },
+  providerIcon: {
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  brandIcon: { width: 24, height: 24, resizeMode: 'contain' },
+  kakaoBubble: {
+    width: 23,
+    height: 18,
+    borderRadius: 12,
+    backgroundColor: '#191919',
+    marginTop: -2,
+  },
+  kakaoTail: {
+    position: 'absolute',
+    left: 4,
+    bottom: -4,
+    width: 8,
+    height: 9,
+    backgroundColor: '#191919',
+    transform: [{ skewX: '-25deg' }, { rotate: '15deg' }],
+  },
   serviceNote: {
     fontSize: 11,
     lineHeight: 18,
     textAlign: 'center',
-    marginTop: 14,
+    marginTop: 2,
   },
   footer: {
     flexGrow: 0.6,
