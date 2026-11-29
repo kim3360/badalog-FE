@@ -8,6 +8,7 @@ React Native Community CLI로 구성한 바다로그 앱입니다. iOS와 Androi
 - npm 및 `package-lock.json`으로 의존성 관리
 - Hermes / New Architecture (공식 템플릿 기본값)
 - Safe Area와 시스템 다크 모드를 지원하는 시작 화면
+- 시작 화면에서 로그인 화면으로 전환, 이메일·비밀번호 검증과 비밀번호 보기 전환
 - ESLint / Prettier / Jest
 
 ## 개발 환경
@@ -84,8 +85,10 @@ src/
   App.tsx                # 공통 Provider 및 앱 진입점
   screens/
     HomeScreen.tsx       # 시작 화면
+    LoginScreen.tsx      # 이메일 로그인 화면 (인증 연결 전 미리보기)
   hooks/
     useSplashMotion.ts   # 시작 화면 모션과 접근성 처리
+    useLoginForm.ts      # 로그인 입력 상태와 검증
 __tests__/               # 앱 테스트
 android/                 # Android 네이티브 프로젝트
 ios/                     # iOS 네이티브 프로젝트
@@ -95,6 +98,8 @@ index.js                 # 네이티브 앱 등록
 `app.json`의 등록 이름과 iOS/Android의 모듈 이름은 `Badalog`로 맞춰져 있습니다. Android의 applicationId와 iOS의 Bundle Identifier는 `com.badalog`입니다. 배포 전 소유한 고유 식별자로 변경하세요. `android/app/debug.keystore`는 개발 빌드 전용이며, 릴리스 서명은 별도로 설정해야 합니다.
 
 화면은 `src/screens`에 추가하고 공통 UI, API, 상태 관리 코드는 실제 기능이 생길 때 확장합니다.
+
+앱 실행 후 시작 화면을 2.2초간 표시한 뒤 로그인 화면으로 이동합니다. 현재 로그인 화면은 UI 미리보기이며 입력한 자격 증명을 전송하거나 저장하지 않습니다. 실제 계정 인증은 후속 서버 연동이 필요합니다.
 
 ## 작업과 PR
 
