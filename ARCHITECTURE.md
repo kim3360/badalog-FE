@@ -9,7 +9,7 @@ src/
   App.tsx                 # 공통 Provider와 시작 화면 → 로그인 흐름
   screens/
     HomeScreen.tsx        # 현재 시작 화면의 레이아웃과 스타일
-    LoginScreen.tsx       # 이메일 로그인 화면과 키보드·오류 표시
+    LoginScreen.tsx       # 낚시 앱 소개, 이메일 로그인과 키보드·오류 표시
   hooks/
     useSplashMotion.ts    # 시작 화면 모션과 접근성 설정 처리
     useLoginForm.ts       # 로그인 입력 상태와 필드 검증

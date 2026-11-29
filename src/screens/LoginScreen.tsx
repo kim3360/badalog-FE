@@ -11,6 +11,7 @@ import {
   Text,
   TextInput,
   useColorScheme,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import type { TextInputProps } from 'react-native';
@@ -19,18 +20,18 @@ import { useLoginForm } from '../hooks/useLoginForm';
 
 const palettes = {
   dark: {
-    background: '#081E29',
-    surface: '#102C38',
-    title: '#F2F8F7',
-    text: '#A2BBC1',
-    muted: '#7899A3',
-    placeholder: '#75929E',
-    accent: '#8AD7D2',
+    background: '#081D23',
+    surface: '#102A31',
+    title: '#F0F6F3',
+    text: '#A8BEC0',
+    muted: '#90A9AD',
+    placeholder: '#8CA5AA',
+    accent: '#93DDCF',
     border: '#284653',
-    button: '#8AD7D2',
+    button: '#93DDCF',
     buttonText: '#0B303B',
     error: '#FFADA7',
-    decoration: 'rgba(91, 173, 177, 0.09)',
+    decoration: 'rgba(147, 221, 207, 0.07)',
   },
   light: {
     background: '#F2F8F7',
@@ -87,7 +88,12 @@ const LoginField = forwardRef<ComponentRef<typeof TextInput>, FieldProps>(
             style={styles.fieldIcon}
           >
             {kind === 'email' ? (
-              <Text style={[styles.atSymbol, { color: palette.muted }]}>@</Text>
+              <Text
+                allowFontScaling={false}
+                style={[styles.atSymbol, { color: palette.muted }]}
+              >
+                @
+              </Text>
             ) : (
               <View style={styles.lock}>
                 <View
@@ -142,6 +148,8 @@ const LoginField = forwardRef<ComponentRef<typeof TextInput>, FieldProps>(
 
 function LoginScreen() {
   const palette = palettes[useColorScheme() === 'dark' ? 'dark' : 'light'];
+  const { fontScale } = useWindowDimensions();
+  const compactIntro = fontScale >= 1.6;
   const form = useLoginForm();
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -173,19 +181,15 @@ function LoginScreen() {
         importantForAccessibility="no-hide-descendants"
         style={StyleSheet.absoluteFill}
       >
-        <View
-          style={[styles.topGlow, { backgroundColor: palette.decoration }]}
-        />
-        <View style={[styles.wave, { borderColor: palette.decoration }]} />
+        <View style={[styles.waterline, { borderColor: palette.decoration }]} />
         <View
           style={[
-            styles.wave,
-            styles.secondWave,
+            styles.waterline,
+            styles.secondWaterline,
             { borderColor: palette.decoration },
           ]}
         />
       </View>
-
       <SafeAreaView style={styles.safeArea}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -196,51 +200,96 @@ function LoginScreen() {
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             showsVerticalScrollIndicator={false}
+            automaticallyAdjustKeyboardInsets={false}
           >
-            <View style={styles.brandRow}>
-              <View style={styles.brand}>
-                <View
-                  accessible={false}
-                  accessibilityElementsHidden
-                  importantForAccessibility="no-hide-descendants"
-                  style={[styles.brandIcon, { borderColor: palette.border }]}
-                >
-                  <Text style={[styles.brandWave, { color: palette.accent }]}>
-                    ≈
-                  </Text>
-                </View>
-                <Text style={[styles.brandName, { color: palette.accent }]}>
-                  BADALOG
-                </Text>
-              </View>
+            <View style={styles.topSpace} />
+            <View style={styles.intro}>
               <View
-                style={[styles.previewBadge, { borderColor: palette.border }]}
+                accessible={false}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={[styles.emblem, compactIntro && styles.hiddenDecoration]}
               >
                 <View
-                  style={[styles.badgeDot, { backgroundColor: palette.accent }]}
+                  style={[
+                    styles.emblemRing,
+                    {
+                      borderColor: palette.border,
+                      backgroundColor: palette.surface,
+                    },
+                  ]}
                 />
-                <Text style={[styles.previewText, { color: palette.text }]}>
-                  미리보기
-                </Text>
+                <View
+                  style={[styles.fishTail, { borderLeftColor: palette.accent }]}
+                />
+                <View
+                  style={[
+                    styles.fishFin,
+                    { borderBottomColor: palette.accent },
+                  ]}
+                />
+                <View
+                  style={[styles.fishBody, { backgroundColor: palette.accent }]}
+                />
+                <View
+                  style={[styles.fishEye, { backgroundColor: palette.surface }]}
+                />
+                <View
+                  style={[styles.bubble, { borderColor: palette.accent }]}
+                />
+                <View
+                  style={[
+                    styles.bubble,
+                    styles.smallBubble,
+                    { borderColor: palette.accent },
+                  ]}
+                />
               </View>
-            </View>
-
-            <View style={styles.intro}>
-              <Text style={[styles.eyebrow, { color: palette.muted }]}>
-                YOUR EVERYDAY, ARCHIVED.
-              </Text>
               <Text
                 accessibilityRole="header"
+                maxFontSizeMultiplier={1.5}
                 style={[styles.title, { color: palette.title }]}
               >
-                다시 만나{`\n`}반가워요.
+                바다로그
               </Text>
               <Text style={[styles.subtitle, { color: palette.text }]}>
-                흘려보내기 아쉬운 오늘,{`\n`}당신의 바다에 이어 담아보세요.
+                잡은 물고기를 알아가고,{`\n`}오늘의 조과를 함께 나눠요.
               </Text>
+              <View
+                style={[
+                  styles.features,
+                  compactIntro && styles.hiddenDecoration,
+                ]}
+              >
+                {['AI 물고기 가이드', '낚시 조과 피드'].map(feature => (
+                  <View
+                    key={feature}
+                    style={[
+                      styles.feature,
+                      {
+                        borderColor: palette.border,
+                        backgroundColor: palette.surface,
+                      },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.featureDot,
+                        { backgroundColor: palette.accent },
+                      ]}
+                    />
+                    <Text style={[styles.featureText, { color: palette.text }]}>
+                      {feature}
+                    </Text>
+                  </View>
+                ))}
+              </View>
             </View>
-
-            <View>
+            <View style={styles.middleSpace} />
+            <View style={styles.form}>
+              <Text style={[styles.formHeading, { color: palette.text }]}>
+                이메일로 로그인
+              </Text>
               <LoginField
                 ref={emailRef}
                 label="이메일"
@@ -252,7 +301,7 @@ function LoginScreen() {
                 onBlur={form.blurEmail}
                 keyboardType="email-address"
                 autoComplete="email"
-                placeholder="hello@example.com"
+                placeholder="이메일 주소를 입력해 주세요"
                 returnKeyType="next"
                 submitBehavior="submit"
                 onSubmitEditing={() => passwordRef.current?.focus()}
@@ -289,7 +338,6 @@ function LoginScreen() {
                   </Pressable>
                 }
               />
-
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="로그인"
@@ -306,10 +354,12 @@ function LoginScreen() {
                     { color: palette.buttonText },
                   ]}
                 >
-                  로그인
+                  바다로그 로그인
                 </Text>
                 <Text
                   accessible={false}
+                  allowFontScaling={false}
+                  importantForAccessibility="no"
                   style={[styles.arrow, { color: palette.buttonText }]}
                 >
                   →
@@ -319,13 +369,9 @@ function LoginScreen() {
                 로그인 서비스는 준비 중이에요.
               </Text>
             </View>
-
             <View style={styles.footer}>
-              <View
-                style={[styles.footerLine, { backgroundColor: palette.accent }]}
-              />
               <Text style={[styles.footerText, { color: palette.muted }]}>
-                오늘의 조각을, 바다에 담다
+                바다를 아끼는 낚시의 시작
               </Text>
             </View>
           </ScrollView>
@@ -341,82 +387,150 @@ const styles = StyleSheet.create({
   keyboardView: { flex: 1 },
   scrollContent: {
     flexGrow: 1,
+    alignItems: 'center',
     paddingHorizontal: 28,
-    paddingTop: 26,
-    paddingBottom: 24,
+    paddingBottom: 22,
   },
-  topGlow: {
+  waterline: {
     position: 'absolute',
-    width: 420,
-    height: 420,
-    borderRadius: 210,
-    right: -255,
-    top: -155,
-  },
-  wave: {
-    position: 'absolute',
-    width: 900,
-    height: 500,
-    borderRadius: 450,
+    width: 700,
+    height: 460,
+    borderRadius: 350,
     borderWidth: 1,
-    left: -430,
-    bottom: -370,
-    transform: [{ rotate: '-16deg' }],
+    left: -360,
+    bottom: -300,
+    transform: [{ rotate: '-18deg' }],
   },
-  secondWave: { left: -75, bottom: -400, transform: [{ rotate: '12deg' }] },
-  brandRow: {
+  secondWaterline: {
+    left: -40,
+    bottom: -360,
+    transform: [{ rotate: '14deg' }],
+  },
+  topSpace: { flexGrow: 0.8, flexBasis: 0, minHeight: 24 },
+  middleSpace: { flexGrow: 0.65, flexBasis: 0, minHeight: 32 },
+  intro: { alignItems: 'center', width: '100%', maxWidth: 420 },
+  hiddenDecoration: { display: 'none' },
+  emblem: { width: 100, height: 92, marginBottom: 16 },
+  emblemRing: {
+    position: 'absolute',
+    width: 82,
+    height: 82,
+    borderWidth: 1,
+    borderRadius: 41,
+    top: 5,
+    left: 9,
+  },
+  fishBody: {
+    position: 'absolute',
+    width: 45,
+    height: 27,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 28,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 28,
+    left: 32,
+    top: 34,
+    transform: [{ rotate: '-8deg' }],
+  },
+  fishTail: {
+    position: 'absolute',
+    width: 0,
+    height: 0,
+    borderTopWidth: 12,
+    borderTopColor: 'transparent',
+    borderBottomWidth: 12,
+    borderBottomColor: 'transparent',
+    borderLeftWidth: 18,
+    left: 20,
+    top: 37,
+    transform: [{ rotate: '-8deg' }],
+  },
+  fishFin: {
+    position: 'absolute',
+    borderLeftWidth: 8,
+    borderLeftColor: 'transparent',
+    borderRightWidth: 5,
+    borderRightColor: 'transparent',
+    borderBottomWidth: 13,
+    left: 46,
+    top: 25,
+    transform: [{ rotate: '-8deg' }],
+  },
+  fishEye: {
+    position: 'absolute',
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    top: 42,
+    left: 65,
+  },
+  bubble: {
+    position: 'absolute',
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    borderWidth: 1.5,
+    right: 10,
+    top: 13,
+  },
+  smallBubble: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    right: 3,
+    top: 2,
+    opacity: 0.5,
+  },
+  title: {
+    fontSize: 38,
+    lineHeight: 49,
+    fontWeight: '700',
+    letterSpacing: -1.8,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 15,
+    lineHeight: 24,
+    marginTop: 10,
+    textAlign: 'center',
+  },
+  features: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 12,
-  },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
-  brandIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 1,
-    alignItems: 'center',
+    flexWrap: 'wrap',
     justifyContent: 'center',
+    gap: 8,
+    marginTop: 20,
   },
-  brandWave: { fontSize: 27, lineHeight: 30, marginTop: -2 },
-  brandName: { fontSize: 11, fontWeight: '700', letterSpacing: 2.6 },
-  previewBadge: {
+  feature: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
     borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
     gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
   },
-  badgeDot: { width: 4, height: 4, borderRadius: 2 },
-  previewText: { fontSize: 10 },
-  intro: { marginTop: 48, marginBottom: 32 },
-  eyebrow: {
-    fontSize: 9,
+  featureDot: { width: 4, height: 4, borderRadius: 2 },
+  featureText: { fontSize: 11, lineHeight: 16 },
+  form: { width: '100%', maxWidth: 420 },
+  formHeading: {
+    fontSize: 12,
     fontWeight: '500',
-    letterSpacing: 1.8,
-    marginBottom: 18,
+    lineHeight: 18,
+    textAlign: 'center',
+    marginBottom: 20,
   },
-  title: {
-    fontSize: 36,
-    lineHeight: 47,
-    fontWeight: '700',
-    letterSpacing: -1.8,
-  },
-  subtitle: { fontSize: 14, lineHeight: 23, marginTop: 18 },
-  field: { marginBottom: 20 },
-  label: { fontSize: 12, fontWeight: '600', marginBottom: 10 },
+  field: { marginBottom: 16 },
+  label: { fontSize: 12, fontWeight: '500', marginBottom: 8 },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 15,
-    minHeight: 58,
+    borderRadius: 12,
+    minHeight: 54,
   },
-  fieldIcon: { width: 46, alignItems: 'center', justifyContent: 'center' },
-  atSymbol: { fontSize: 20, fontWeight: '400' },
+  fieldIcon: { width: 44, alignItems: 'center', justifyContent: 'center' },
+  atSymbol: { fontSize: 19, fontWeight: '400' },
   lock: { width: 15, height: 19 },
   lockArch: {
     width: 9,
@@ -437,7 +551,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     fontSize: 14,
-    paddingVertical: 17,
+    paddingVertical: 16,
     paddingLeft: 0,
     paddingRight: 14,
   },
@@ -452,18 +566,24 @@ const styles = StyleSheet.create({
   visibilityText: { fontSize: 11, fontWeight: '500' },
   error: { fontSize: 12, lineHeight: 18, marginTop: 8 },
   loginButton: {
-    minHeight: 56,
-    borderRadius: 15,
-    marginTop: 8,
+    minHeight: 58,
+    borderRadius: 12,
+    marginTop: 4,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 15,
+    paddingVertical: 16,
     gap: 12,
   },
   pressed: { opacity: 0.8 },
-  loginButtonText: { fontSize: 15, fontWeight: '700', letterSpacing: 0.3 },
+  loginButtonText: {
+    fontSize: 15,
+    lineHeight: 24,
+    fontWeight: '700',
+    flexShrink: 1,
+    textAlign: 'center',
+  },
   arrow: { fontSize: 20 },
   serviceNote: {
     fontSize: 11,
@@ -472,20 +592,14 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   footer: {
-    flexGrow: 1,
-    minHeight: 76,
+    flexGrow: 0.6,
+    flexBasis: 0,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'flex-end',
-    paddingTop: 32,
-    gap: 15,
+    paddingTop: 24,
   },
-  footerLine: { width: 20, height: 1, opacity: 0.45 },
-  footerText: {
-    fontSize: 10,
-    lineHeight: 16,
-    letterSpacing: 1.2,
-    textAlign: 'center',
-  },
+  footerText: { fontSize: 11, lineHeight: 18, textAlign: 'center' },
 });
 
 export default LoginScreen;
