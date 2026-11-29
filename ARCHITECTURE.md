@@ -9,6 +9,8 @@ src/
   App.tsx                 # 공통 Provider와 최상위 화면 조립
   screens/
     HomeScreen.tsx        # 현재 시작 화면의 레이아웃과 스타일
+  hooks/
+    useSplashMotion.ts    # 시작 화면 모션과 접근성 설정 처리
 __tests__/                # 앱 동작 및 개발 규칙 회귀 테스트
 ios/                      # iOS 네이티브 프로젝트
 android/                  # Android 네이티브 프로젝트

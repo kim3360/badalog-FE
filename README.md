@@ -84,6 +84,8 @@ src/
   App.tsx                # 공통 Provider 및 앱 진입점
   screens/
     HomeScreen.tsx       # 시작 화면
+  hooks/
+    useSplashMotion.ts   # 시작 화면 모션과 접근성 처리
 __tests__/               # 앱 테스트
 android/                 # Android 네이티브 프로젝트
 ios/                     # iOS 네이티브 프로젝트
