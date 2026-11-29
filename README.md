@@ -17,6 +17,7 @@ React Native Community CLI로 구성한 바다로그 앱입니다. iOS와 Androi
 - npm 및 `package-lock.json`으로 의존성 관리
 - Hermes / New Architecture (공식 템플릿 기본값)
 - Safe Area와 시스템 다크 모드를 지원하는 시작 화면
+- NativeWind 4 / Tailwind CSS 3으로 작성한 소셜 로그인 화면
 - 시작 화면에서 소셜 로그인 화면으로 전환, 카카오·Google·Apple 준비 중 안내
 - ESLint / Prettier / Jest
 
@@ -109,6 +110,14 @@ index.js                 # 네이티브 앱 등록
 화면은 `src/screens`에 추가하고 공통 UI, API, 상태 관리 코드는 실제 기능이 생길 때 확장합니다.
 
 앱 실행 후 시작 화면을 2.2초간 표시한 뒤 로그인 화면으로 이동합니다. 로그인 화면은 카카오·Google·Apple 버튼만 제공하는 UI 미리보기입니다. 각 버튼은 서비스 준비 중 안내를 표시하며 실제 인증을 요청하거나 계정 정보를 저장하지 않습니다. 실제 로그인에는 각 제공자의 인증 설정과 서버 연동이 필요합니다.
+
+## 화면 스타일
+
+로그인 화면은 NativeWind의 `className`과 Tailwind 유틸리티로 스타일을 지정합니다. 공통 색상은 `tailwind.config.js`, CSS 진입점은 `global.css`입니다. `dark:` 변형은 시스템 색상 모드를 따릅니다. 기존 화면 크기와 간격을 유지하도록 Metro의 `inlineRem`은 16으로 설정합니다. 카카오 아이콘의 변환 순서는 네이티브 `transform`으로 유지하고, Apple 아이콘 색상은 `cssInterop`으로 연결합니다. 시작 화면의 기존 `StyleSheet`와 애니메이션은 유지합니다.
+
+설정 연결은 [NativeWind의 React Native CLI 설치 안내](https://www.nativewind.dev/docs/getting-started/installation/frameworkless)를 따릅니다. Babel·Metro·Tailwind 설정을 바꾼 뒤에는 `npm start -- --reset-cache`로 Metro를 재시작합니다. 처음 설치하거나 Reanimated·Worklets 버전을 바꿀 때는 `npm run pods` 후 네이티브 앱을 다시 빌드합니다.
+
+Jest는 `scripts/jest-setup.cjs`에서 실제 Tailwind CSS를 컴파일해 등록합니다. 버튼 동작뿐 아니라 다크·라이트 배경과 Apple 아이콘의 색상 전환도 검사합니다.
 
 ## 작업과 커밋
 

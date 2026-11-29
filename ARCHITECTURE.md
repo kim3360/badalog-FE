@@ -13,6 +13,7 @@ src/
   hooks/
     useSplashMotion.ts    # 시작 화면 모션과 접근성 설정 처리
   assets/login/           # Google·Apple 로그인 아이콘
+  nativewind-env.d.ts      # NativeWind className 타입 확장
 __tests__/                # 앱 동작 및 개발 규칙 회귀 테스트
 ios/                      # iOS 네이티브 프로젝트
 android/                  # Android 네이티브 프로젝트
@@ -53,6 +54,7 @@ docs/                     # 사용법과 유지할 개발 지식
 
 - Safe Area, 시스템 색상 모드, 접근성 글자 크기를 고려한다. 모션에는 동작 줄이기 설정과 해제 처리를 포함한다.
 - 화면 코드와 스타일은 우선 같은 파일에 둔다. 실제 공통 책임이 생기면 분리한다.
+- 로그인 화면은 NativeWind의 Tailwind `className`을 사용한다. 공통 색상은 루트 `tailwind.config.js`, CSS 진입점은 `global.css`, 연결 설정은 Babel·Metro에 둔다. `dark:`는 시스템 색상 모드를 따르며, 네이티브 속성이나 변환 순서가 필요한 경우에만 기존 속성·스타일을 유지한다. 시작 화면의 기존 `StyleSheet`와 애니메이션은 유지한다.
 - 네이티브 설정은 `ios/`, `android/`에서 관리한다. 네이티브 의존성 변경 시 필요한 Pods·잠금 파일을 갱신하고 관련 플랫폼 빌드를 확인한다.
 - 생성 파일과 기기별 경로, 릴리스 서명 정보는 소스에 섞지 않는다.
 

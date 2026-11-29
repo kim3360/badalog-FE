@@ -3,38 +3,12 @@ import {
   Image,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
-  useColorScheme,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-const palettes = {
-  dark: {
-    background: '#081D23',
-    surface: '#102A31',
-    title: '#F0F6F3',
-    text: '#A8BEC0',
-    muted: '#90A9AD',
-    accent: '#93DDCF',
-    border: '#284653',
-    buttonBorder: '#698288',
-    decoration: 'rgba(147, 221, 207, 0.07)',
-  },
-  light: {
-    background: '#F2F8F7',
-    surface: '#FFFFFF',
-    title: '#163D48',
-    text: '#55757E',
-    muted: '#64838C',
-    accent: '#237C80',
-    border: '#CCDDE0',
-    buttonBorder: '#8EA7AD',
-    decoration: 'rgba(70, 140, 144, 0.08)',
-  },
-};
+import { cssInterop } from 'nativewind';
 
 const providers = [
   { id: 'kakao', name: '카카오' },
@@ -49,141 +23,126 @@ function ProviderIcon({
   color,
 }: {
   provider: Provider;
-  color: string;
+  color?: string;
+  className?: string;
 }) {
   return (
     <View
       accessible={false}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={styles.providerIcon}
+      className="h-6 w-6 items-center justify-center"
     >
       {provider === 'kakao' ? (
-        <View style={styles.kakaoBubble}>
-          <View style={styles.kakaoTail} />
+        <View className="-mt-0.5 h-[18px] w-[23px] rounded-xl bg-provider">
+          <View
+            className="absolute -bottom-1 left-1 h-[9px] w-2 bg-provider"
+            style={{ transform: [{ skewX: '-25deg' }, { rotate: '15deg' }] }}
+          />
         </View>
       ) : provider === 'google' ? (
         <Image
           source={require('../assets/login/google.png')}
-          style={styles.brandIcon}
+          className="h-6 w-6"
+          resizeMode="contain"
         />
       ) : (
         <Image
+          testID="apple-login-icon"
           source={require('../assets/login/apple.png')}
-          style={[styles.brandIcon, { tintColor: color }]}
+          className="h-6 w-6"
+          resizeMode="contain"
+          tintColor={color}
         />
       )}
     </View>
   );
 }
 
+cssInterop(ProviderIcon, {
+  className: { target: false, nativeStyleToProp: { color: true } },
+});
+
 function LoginScreen() {
-  const palette = palettes[useColorScheme() === 'dark' ? 'dark' : 'light'];
   const { fontScale } = useWindowDimensions();
   const compactIntro = fontScale >= 1.6;
+
   return (
-    <View style={[styles.container, { backgroundColor: palette.background }]}>
+    <View
+      testID="login-screen"
+      className="flex-1 overflow-hidden bg-canvas dark:bg-canvas-dark"
+    >
       <View
         pointerEvents="none"
         accessible={false}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={StyleSheet.absoluteFill}
+        className="absolute inset-0"
       >
-        <View style={[styles.waterline, { borderColor: palette.decoration }]} />
-        <View
-          style={[
-            styles.waterline,
-            styles.secondWaterline,
-            { borderColor: palette.decoration },
-          ]}
-        />
+        <View className="absolute -bottom-[300px] -left-[360px] h-[460px] w-[700px] -rotate-[18deg] rounded-[350px] border border-waterline dark:border-waterline-dark" />
+        <View className="absolute -bottom-[360px] -left-10 h-[460px] w-[700px] rotate-[14deg] rounded-[350px] border border-waterline dark:border-waterline-dark" />
       </View>
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView className="flex-1">
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerClassName="grow items-center px-7 pb-[22px]"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.topSpace} />
-          <View style={styles.intro}>
+          <View className="min-h-6 basis-0 grow-[0.8]" />
+          <View className="w-full max-w-[420px] items-center">
             <View
               accessible={false}
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
-              style={[styles.emblem, compactIntro && styles.hiddenDecoration]}
+              className={`mb-4 h-[92px] w-[100px] ${
+                compactIntro ? 'hidden' : ''
+              }`}
             >
-              <View
-                style={[
-                  styles.emblemRing,
-                  {
-                    borderColor: palette.border,
-                    backgroundColor: palette.surface,
-                  },
-                ]}
-              />
-              <View
-                style={[styles.fishTail, { borderLeftColor: palette.accent }]}
-              />
-              <View
-                style={[styles.fishFin, { borderBottomColor: palette.accent }]}
-              />
-              <View
-                style={[styles.fishBody, { backgroundColor: palette.accent }]}
-              />
-              <View
-                style={[styles.fishEye, { backgroundColor: palette.surface }]}
-              />
-              <View style={[styles.bubble, { borderColor: palette.accent }]} />
-              <View
-                style={[
-                  styles.bubble,
-                  styles.smallBubble,
-                  { borderColor: palette.accent },
-                ]}
-              />
+              <View className="absolute left-[9px] top-[5px] h-[82px] w-[82px] rounded-[41px] border border-edge bg-surface dark:border-edge-dark dark:bg-surface-dark" />
+              <View className="absolute left-5 top-[37px] h-0 w-0 -rotate-[8deg] border-y-[12px] border-l-[18px] border-y-transparent border-l-sea dark:border-l-sea-dark" />
+              <View className="absolute left-[46px] top-[25px] -rotate-[8deg] border-b-[13px] border-l-[8px] border-r-[5px] border-b-sea border-l-transparent border-r-transparent dark:border-b-sea-dark" />
+              <View className="absolute left-8 top-[34px] h-[27px] w-[45px] -rotate-[8deg] rounded-l-[24px] rounded-r-[28px] bg-sea dark:bg-sea-dark" />
+              <View className="absolute left-[65px] top-[42px] h-1 w-1 rounded-full bg-surface dark:bg-surface-dark" />
+              <View className="absolute right-[10px] top-[13px] h-2 w-2 rounded-full border-[1.5px] border-sea dark:border-sea-dark" />
+              <View className="absolute right-[3px] top-0.5 h-1 w-1 rounded-full border-[1.5px] border-sea opacity-50 dark:border-sea-dark" />
             </View>
             <Text
               accessibilityRole="header"
               maxFontSizeMultiplier={1.5}
-              style={[styles.title, { color: palette.title }]}
+              className="text-center text-[38px] font-bold leading-[49px] tracking-[-1.8px] text-ink dark:text-ink-dark"
             >
               바다로그
             </Text>
-            <Text style={[styles.subtitle, { color: palette.text }]}>
+            <Text className="mt-[10px] text-center text-[15px] leading-6 text-copy dark:text-copy-dark">
               잡은 물고기를 알아가고,{`\n`}오늘의 조과를 함께 나눠요.
             </Text>
             <View
-              style={[styles.features, compactIntro && styles.hiddenDecoration]}
+              className={`mt-5 flex-row flex-wrap justify-center gap-2 ${
+                compactIntro ? 'hidden' : ''
+              }`}
             >
               {['AI 물고기 가이드', '낚시 조과 피드'].map(feature => (
                 <View
                   key={feature}
-                  style={[
-                    styles.feature,
-                    {
-                      borderColor: palette.border,
-                      backgroundColor: palette.surface,
-                    },
-                  ]}
+                  className="flex-row items-center gap-1.5 rounded-[20px] border border-edge bg-surface px-3 py-[7px] dark:border-edge-dark dark:bg-surface-dark"
                 >
-                  <View
-                    style={[
-                      styles.featureDot,
-                      { backgroundColor: palette.accent },
-                    ]}
-                  />
-                  <Text style={[styles.featureText, { color: palette.text }]}>
+                  <View className="h-1 w-1 rounded-full bg-sea dark:bg-sea-dark" />
+                  <Text className="text-[11px] leading-4 text-copy dark:text-copy-dark">
                     {feature}
                   </Text>
                 </View>
               ))}
             </View>
           </View>
-          <View style={styles.middleSpace} />
-          <View style={styles.actions}>
+          <View className="min-h-8 basis-0 grow-[0.65]" />
+          <View className="w-full max-w-[420px] gap-3">
             {providers.map(provider => {
               const isApple = provider.id === 'apple';
-              const textColor = isApple ? palette.title : '#191919';
+              const providerClassName =
+                provider.id === 'kakao'
+                  ? 'bg-kakao'
+                  : provider.id === 'google'
+                  ? 'bg-white'
+                  : 'border border-outline dark:border-outline-dark';
 
               return (
                 <Pressable
@@ -197,29 +156,28 @@ function LoginScreen() {
                       '아직 소셜 로그인 서비스가 연결되지 않았어요. 계정 정보는 요청하거나 저장하지 않아요.',
                     )
                   }
-                  style={({ pressed }) => [
-                    styles.socialButton,
-                    provider.id === 'kakao'
-                      ? styles.kakaoButton
-                      : provider.id === 'google'
-                      ? styles.googleButton
-                      : { borderColor: palette.buttonBorder, borderWidth: 1 },
-                    pressed && styles.pressed,
-                  ]}
+                  className={`min-h-[60px] flex-row items-center justify-center gap-3 rounded-xl px-5 py-4 active:opacity-75 ${providerClassName}`}
                 >
-                  <ProviderIcon provider={provider.id} color={textColor} />
-                  <Text style={[styles.buttonText, { color: textColor }]}>
+                  <ProviderIcon
+                    provider={provider.id}
+                    className="text-ink dark:text-ink-dark"
+                  />
+                  <Text
+                    className={`shrink text-center text-base font-medium leading-6 ${
+                      isApple ? 'text-ink dark:text-ink-dark' : 'text-provider'
+                    }`}
+                  >
                     {provider.name}로 시작하기
                   </Text>
                 </Pressable>
               );
             })}
-            <Text style={[styles.serviceNote, { color: palette.muted }]}>
+            <Text className="mt-0.5 text-center text-[11px] leading-[18px] text-muted dark:text-muted-dark">
               소셜 로그인은 준비 중이에요.
             </Text>
           </View>
-          <View style={styles.footer}>
-            <Text style={[styles.footerText, { color: palette.muted }]}>
+          <View className="min-h-12 basis-0 grow-[0.6] items-center justify-end pt-6">
+            <Text className="text-center text-[11px] leading-[18px] text-muted dark:text-muted-dark">
               바다를 아끼는 낚시의 시작
             </Text>
           </View>
@@ -228,196 +186,5 @@ function LoginScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, overflow: 'hidden' },
-  safeArea: { flex: 1 },
-  scrollContent: {
-    flexGrow: 1,
-    alignItems: 'center',
-    paddingHorizontal: 28,
-    paddingBottom: 22,
-  },
-  waterline: {
-    position: 'absolute',
-    width: 700,
-    height: 460,
-    borderRadius: 350,
-    borderWidth: 1,
-    left: -360,
-    bottom: -300,
-    transform: [{ rotate: '-18deg' }],
-  },
-  secondWaterline: {
-    left: -40,
-    bottom: -360,
-    transform: [{ rotate: '14deg' }],
-  },
-  topSpace: { flexGrow: 0.8, flexBasis: 0, minHeight: 24 },
-  middleSpace: { flexGrow: 0.65, flexBasis: 0, minHeight: 32 },
-  intro: { alignItems: 'center', width: '100%', maxWidth: 420 },
-  hiddenDecoration: { display: 'none' },
-  emblem: { width: 100, height: 92, marginBottom: 16 },
-  emblemRing: {
-    position: 'absolute',
-    width: 82,
-    height: 82,
-    borderWidth: 1,
-    borderRadius: 41,
-    top: 5,
-    left: 9,
-  },
-  fishBody: {
-    position: 'absolute',
-    width: 45,
-    height: 27,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 28,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 28,
-    left: 32,
-    top: 34,
-    transform: [{ rotate: '-8deg' }],
-  },
-  fishTail: {
-    position: 'absolute',
-    width: 0,
-    height: 0,
-    borderTopWidth: 12,
-    borderTopColor: 'transparent',
-    borderBottomWidth: 12,
-    borderBottomColor: 'transparent',
-    borderLeftWidth: 18,
-    left: 20,
-    top: 37,
-    transform: [{ rotate: '-8deg' }],
-  },
-  fishFin: {
-    position: 'absolute',
-    borderLeftWidth: 8,
-    borderLeftColor: 'transparent',
-    borderRightWidth: 5,
-    borderRightColor: 'transparent',
-    borderBottomWidth: 13,
-    left: 46,
-    top: 25,
-    transform: [{ rotate: '-8deg' }],
-  },
-  fishEye: {
-    position: 'absolute',
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    top: 42,
-    left: 65,
-  },
-  bubble: {
-    position: 'absolute',
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    borderWidth: 1.5,
-    right: 10,
-    top: 13,
-  },
-  smallBubble: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    right: 3,
-    top: 2,
-    opacity: 0.5,
-  },
-  title: {
-    fontSize: 38,
-    lineHeight: 49,
-    fontWeight: '700',
-    letterSpacing: -1.8,
-    textAlign: 'center',
-  },
-  subtitle: {
-    fontSize: 15,
-    lineHeight: 24,
-    marginTop: 10,
-    textAlign: 'center',
-  },
-  features: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: 8,
-    marginTop: 20,
-  },
-  feature: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: 20,
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
-  featureDot: { width: 4, height: 4, borderRadius: 2 },
-  featureText: { fontSize: 11, lineHeight: 16 },
-  actions: { width: '100%', maxWidth: 420, gap: 12 },
-  socialButton: {
-    minHeight: 60,
-    borderRadius: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-  },
-  kakaoButton: { backgroundColor: '#FEE500' },
-  googleButton: { backgroundColor: '#FFFFFF' },
-  buttonText: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: '500',
-    flexShrink: 1,
-    textAlign: 'center',
-  },
-  pressed: { opacity: 0.75 },
-  providerIcon: {
-    width: 24,
-    height: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brandIcon: { width: 24, height: 24, resizeMode: 'contain' },
-  kakaoBubble: {
-    width: 23,
-    height: 18,
-    borderRadius: 12,
-    backgroundColor: '#191919',
-    marginTop: -2,
-  },
-  kakaoTail: {
-    position: 'absolute',
-    left: 4,
-    bottom: -4,
-    width: 8,
-    height: 9,
-    backgroundColor: '#191919',
-    transform: [{ skewX: '-25deg' }, { rotate: '15deg' }],
-  },
-  serviceNote: {
-    fontSize: 11,
-    lineHeight: 18,
-    textAlign: 'center',
-    marginTop: 2,
-  },
-  footer: {
-    flexGrow: 0.6,
-    flexBasis: 0,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    paddingTop: 24,
-  },
-  footerText: { fontSize: 11, lineHeight: 18, textAlign: 'center' },
-});
 
 export default LoginScreen;

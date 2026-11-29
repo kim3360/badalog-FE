@@ -1,5 +1,6 @@
 import React from 'react';
-import { Alert, TextInput } from 'react-native';
+import { Alert, processColor, StyleSheet, TextInput } from 'react-native';
+import { colorScheme } from 'nativewind';
 import ReactTestRenderer from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import LoginScreen from '../src/screens/LoginScreen';
@@ -25,16 +26,39 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await ReactTestRenderer.act(async () => renderer.unmount());
+  colorScheme.set('system');
   alert.mockRestore();
 });
 
 function buttons() {
-  return renderer.root.findAll(
-    node =>
-      node.props.accessibilityRole === 'button' &&
-      typeof node.props.onPress === 'function',
-  );
+  const isButton = (node: ReactTestRenderer.ReactTestInstance) =>
+    node.props.accessibilityRole === 'button' &&
+    typeof node.props.onPress === 'function';
+  // NativeWind adds a wrapper; interact with each innermost button once.
+  return renderer.root
+    .findAll(isButton)
+    .filter(node => node.findAll(isButton).length === 1);
 }
+
+test.each([
+  { mode: 'light' as const, background: '#F2F8F7', icon: '#163D48' },
+  { mode: 'dark' as const, background: '#081D23', icon: '#F0F6F3' },
+])(
+  '$mode 모드의 Tailwind 배경과 Apple 아이콘 색상을 적용한다',
+  async ({ mode, background, icon }) => {
+    await ReactTestRenderer.act(async () => colorScheme.set(mode));
+    const screen = renderer.root
+      .findAllByProps({ testID: 'login-screen' })
+      .slice(-1)[0];
+    const apple = renderer.root
+      .findAllByProps({ testID: 'apple-login-icon' })
+      .slice(-1)[0];
+    expect(
+      processColor(StyleSheet.flatten(screen.props.style).backgroundColor),
+    ).toBe(processColor(background));
+    expect(processColor(apple.props.tintColor)).toBe(processColor(icon));
+  },
+);
 
 test('이메일 입력 없이 카카오·Google·Apple 로그인만 제공한다', () => {
   expect(renderer.root.findAllByType(TextInput)).toHaveLength(0);
