@@ -105,11 +105,10 @@ index.js                 # 네이티브 앱 등록
 
 에이전트의 작업 규칙과 검증 기준은 [AGENTS.md](AGENTS.md), 폴더 배치와 의존성 경계는 [ARCHITECTURE.md](ARCHITECTURE.md)에 정리합니다.
 
-1. 기능이나 버그 단위로 작업 브랜치를 만듭니다. Codex 작업 브랜치는 `codex/작업명` 형식을 사용합니다.
-2. 작업 목표와 완료 기준을 정한 뒤 구현합니다.
-3. `npm run check`를 실행합니다. 화면 동작과 관련 플랫폼의 네이티브 빌드는 변경에 맞게 별도로 확인합니다.
-4. [PR 템플릿](.github/pull_request_template.md)에 목적, 변경 사항, 결정 이유와 검증 결과를 기록합니다.
-5. 변경 내용과 자동 검사 결과를 검토한 뒤 `main`에 병합하고 작업 브랜치를 정리합니다.
+1. 작업 목표와 완료 기준을 정한 뒤 구현합니다.
+2. `npm run check`를 실행합니다. 화면 동작과 관련 플랫폼의 네이티브 빌드는 변경에 맞게 별도로 확인합니다.
+3. [PR 템플릿](.github/pull_request_template.md)에 목적, 변경 사항, 결정 이유와 검증 결과를 기록합니다.
+4. 변경 내용과 자동 검사 결과를 검토한 뒤 `main`에 병합하고 작업 브랜치를 정리합니다.
 
 [Checks 워크플로](.github/workflows/check.yml)는 `main` 대상 PR과 `main` 푸시에서 `.nvmrc`의 Node 버전으로 `npm ci`와 `npm run check`를 실행합니다. GitHub Actions에서 수동 실행도 가능합니다. 이 워크플로의 검사 범위는 JavaScript/TypeScript이며, iOS·Android 네이티브 빌드는 포함하지 않습니다.
 
